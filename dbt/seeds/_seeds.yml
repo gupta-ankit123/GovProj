@@ -1,0 +1,25 @@
+version: 2
+
+seeds:
+  - name: dim_ministry
+    description: Canonical ministry reference (key -> display name + sector).
+    columns:
+      - name: ministry_key
+        tests:
+          - not_null
+          - unique
+      - name: ministry_name
+        tests:
+          - not_null
+      - name: sector
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - Defence & Security
+                - Infrastructure
+                - Energy
+                - Welfare & Rural
+                - Agriculture & Food
+                - Social Services
+                - Economic

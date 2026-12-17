@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Raw government budget data landed by the Python pipeline (govproj load-bronze).
+      All columns are text; values are untouched from the source.
+    schema: bronze
+    tables:
+      - name: ministry_allocations
+        description: Budget & revised estimates per ministry per year (raw).
+      - name: scheme_outlays
+        description: Major scheme allocations per year (raw).
+      - name: expenditure_actuals
+        description: Actual capital & revenue expenditure per ministry per year (raw).

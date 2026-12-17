@@ -1,0 +1,75 @@
+"""GovProj command-line interface.
+
+One entrypoint (`govproj`) drives the whole workflow, mirroring the reference
+project's "one notebook triggers everything" idea. Commands are added by each
+layer of the pipeline:
+
+    govproj info            show config, paths and run mode
+    govproj acquire         download/refresh source data -> bronze landing  (PR: sources)
+    govproj load-bronze     load landed files into the DuckDB lakehouse      (PR: bronze)
+    govproj transform       run dbt silver + gold models                     (PR: dbt)
+    govproj generate-site   build the static public website                  (PR: site)
+    govproj run-all         acquire -> bronze -> transform -> site           (PR: orchestration)
+"""
+
+from __future__ import annotations
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from govproj import __version__
+from govproj.config import PATHS, SETTINGS
+
+app = typer.Typer(
+    add_completion=False,
+    no_args_is_help=True,
+    help="Open-source Indian government budget lakehouse + static site.",
+)
+console = Console()
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        console.print(f"govproj {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def main(
+    _version: bool = typer.Option(
+        False, "--version", callback=_version_callback, is_eager=True, help="Show version and exit."
+    ),
+) -> None:
+    """GovProj CLI."""
+
+
+@app.command()
+def info() -> None:
+    """Show the resolved configuration, paths and current run mode."""
+    table = Table(title="GovProj configuration", show_header=True, header_style="bold cyan")
+    table.add_column("Setting")
+    table.add_column("Value", overflow="fold")
+
+    table.add_row("version", __version__)
+    table.add_row("project root", str(PATHS.root))
+    table.add_row("duckdb lakehouse", str(PATHS.duckdb_path))
+    table.add_row("dbt project", str(PATHS.dbt_dir))
+    table.add_row("site output", str(PATHS.site_output))
+    table.add_row("archive / evidence", str(PATHS.archive))
+    table.add_row("data.gov.in API key", "set" if SETTINGS.has_api_key else "[yellow]not set[/yellow]")
+    table.add_row("offline mode", str(SETTINGS.offline))
+    mode = "[yellow]fixtures (sample data)[/yellow]" if SETTINGS.use_fixtures else "[green]live sources[/green]"
+    table.add_row("effective run mode", mode)
+
+    console.print(table)
+    if SETTINGS.use_fixtures:
+        console.print(
+            "\n[dim]No live data source configured -> the pipeline will use the "
+            "synthetic sample data in data/fixtures/. Set DATAGOVIN_API_KEY in .env "
+            "to pull real data.[/dim]"
+        )
+
+
+if __name__ == "__main__":
+    app()

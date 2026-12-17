@@ -1,0 +1,8 @@
+# OPTIONAL orchestration-UI environment, kept SEPARATE from the main venv because
+# Dagster and dbt pin incompatible protobuf versions. Install into its own venv:
+#
+#   python3 -m venv .venv-dagster
+#   .venv-dagster/bin/pip install -r requirements-dagster.txt -e ".[transform]"
+#
+dagster>=1.11,<2
+dagster-webserver>=1.11,<2

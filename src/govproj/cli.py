@@ -71,5 +71,27 @@ def info() -> None:
         )
 
 
+@app.command()
+def acquire() -> None:
+    """Download/refresh every registered dataset into the bronze landing area."""
+    import logging
+
+    from govproj.acquire import acquire_all
+
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    results = acquire_all()
+
+    table = Table(title="Acquired sources", header_style="bold cyan")
+    table.add_column("dataset")
+    table.add_column("mode")
+    table.add_column("bytes", justify="right")
+    table.add_column("source")
+    for r in results:
+        colour = "green" if r.mode == "live" else "yellow"
+        table.add_row(r.dataset_key, f"[{colour}]{r.mode}[/{colour}]", str(r.num_bytes), r.source_name)
+    console.print(table)
+    console.print(f"[dim]Provenance recorded in {PATHS.manifest_path}[/dim]")
+
+
 if __name__ == "__main__":
     app()

@@ -4,41 +4,48 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
-  pipeline:
+  # Fast checks on every PR and push: lint + unit tests. Green on each stacked PR.
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Install
         run: |
           python -m pip install -U pip
           pip install -e ".[transform,dev]"
-
       - name: Lint
         run: ruff check src tests
-
       - name: Unit tests
         run: pytest
 
-      # The full pipeline runs end-to-end on bundled sample fixtures (offline),
-      # so CI proves every layer works without any secret or network access.
+  # Full offline pipeline end-to-end. Runs on main (and on demand), where the
+  # whole stack is present, so it proves every layer works with no secrets.
+  e2e:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install -U pip
+          pip install -e ".[transform,dev]"
       - name: End-to-end pipeline (fixtures)
         env:
           GOVPROJ_OFFLINE: "1"
         run: |
           govproj run-all
           test -f site/output/index.html
-
-      - name: Upload generated site
-        if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: govproj-site
           path: site/output
-          if-no-files-found: ignore
+          if-no-files-found: error

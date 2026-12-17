@@ -124,5 +124,37 @@ def transform(
     console.print("[green]dbt build complete.[/green]")
 
 
+@app.command("generate-site")
+def generate_site() -> None:
+    """Generate the static public website from the gold marts."""
+    from govproj.site.generate import generate
+
+    out = generate()
+    console.print(f"[green]Site generated:[/green] {out / 'index.html'}")
+
+
+@app.command("run-all")
+def run_all() -> None:
+    """Full pipeline: acquire -> load-bronze -> transform -> generate-site."""
+    import logging
+
+    from govproj.acquire import acquire_all
+    from govproj.bronze import load_all
+    from govproj.site.generate import generate
+    from govproj.transform import build
+
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    console.rule("[bold]1/4 acquire")
+    acquire_all()
+    console.rule("[bold]2/4 load bronze")
+    load_all()
+    console.rule("[bold]3/4 transform (dbt)")
+    build()
+    console.rule("[bold]4/4 generate site")
+    out = generate()
+    console.rule("[bold green]pipeline complete")
+    console.print(f"Open [cyan]{out / 'index.html'}[/cyan]")
+
+
 if __name__ == "__main__":
     app()

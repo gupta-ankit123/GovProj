@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Methodology &amp; sources · {{ site_name }}{% endblock %}
+{% block content %}
+<p class="lede" style="margin-top:24px"><a href="{{ rel }}index.html">&larr; Overview</a></p>
+<h1>Methodology &amp; sources</h1>
+<p class="lede">How this site is built, and where every figure traces back to.</p>
+
+<h2>The pipeline</h2>
+<div class="card">
+<p>This site is the output of an open-source data pipeline — a free rebuild of a
+Microsoft Fabric government-data platform:</p>
+<ol>
+  <li><strong>Acquire</strong> — Python clients pull each dataset and archive an immutable
+  copy as evidence (every file gets a sha256 and a timestamp).</li>
+  <li><strong>Bronze</strong> — raw files land in a DuckDB lakehouse untouched, tagged with
+  their source URL and archived path.</li>
+  <li><strong>Silver</strong> — dbt models clean the data: standardise financial years,
+  unify inconsistent ministry names, parse ₹-crore amounts, and de-duplicate.</li>
+  <li><strong>Gold</strong> — dbt builds analytics marts (budget vs actual, sectors, schemes)
+  with reconciliation tests so the totals tie out.</li>
+  <li><strong>Publish</strong> — Python generates these static pages from the gold marts.</li>
+</ol>
+</div>
+
+<h2>Sources &amp; provenance</h2>
+<div class="card">
+  <table><thead><tr><th>Dataset</th><th>Source</th><th>Mode</th><th class="num">Bytes</th><th>Acquired (UTC)</th></tr></thead>
+  <tbody>
+  {% for p in provenance %}
+    <tr><td>{{ p.dataset_key }}</td>
+    <td><a href="{{ p.source_url }}">{{ p.source_name }}</a></td>
+    <td>{{ p.mode }}</td><td class="num">{{ p.num_bytes }}</td><td>{{ p.fetched_at }}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  <p class="src-link" style="margin-top:12px">Each archived file is retained with its sha256 in
+  <code>data/archive/manifest.jsonl</code>, so any published figure can be traced to the exact file it came from.</p>
+</div>
+
+<h2>Important caveat</h2>
+<div class="card">
+<p>The current build uses <strong>synthetic, illustrative sample data</strong> so the pipeline
+runs end-to-end without credentials. These numbers are <strong>not official</strong>. To publish
+real figures, add a <code>data.gov.in</code> API key and point each dataset at its real resource;
+the same pipeline then produces the site from live government data under the
+Government Open Data Licence – India (GODL).</p>
+</div>
+{% endblock %}

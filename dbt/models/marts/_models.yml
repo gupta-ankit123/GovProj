@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: fct_ministry_year
+    description: Core fact — budget vs actual spend per ministry per year.
+    columns:
+      - name: financial_year
+        tests: [not_null]
+      - name: ministry_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_ministry')
+              field: ministry_key
+      - name: ministry_name
+        tests: [not_null]
+      - name: budget_estimate_cr
+        tests: [not_null]
+
+  - name: fct_scheme_year
+    description: Scheme allocation per year with year-on-year change.
+    columns:
+      - name: scheme_name
+        tests: [not_null]
+      - name: allocation_cr
+        tests: [not_null]
+
+  - name: agg_national_year
+    description: National headline totals per year (homepage KPIs).
+    columns:
+      - name: financial_year
+        tests: [not_null, unique]
+      - name: total_be_cr
+        tests: [not_null]
+
+  - name: agg_sector_year
+    description: Budget vs actual by sector and year.
+    columns:
+      - name: sector
+        tests: [not_null]

@@ -1,0 +1,36 @@
+# OPTIONAL interactive BI layer: Metabase, pointed at the DuckDB lakehouse.
+#
+# Metabase has no built-in DuckDB driver, so we drop in the community driver jar.
+# Set the driver release URL (see https://github.com/MotherDuck-Open-Source/metabase_duckdb_driver/releases)
+# then `docker compose up -d metabase` and open http://localhost:3000.
+#
+#   export DUCKDB_DRIVER_URL=https://github.com/MotherDuck-Open-Source/metabase_duckdb_driver/releases/download/<ver>/duckdb.metabase-driver.jar
+#   docker compose up -d metabase
+#
+# In Metabase, add a DuckDB database with path /data/govproj.duckdb (read-only).
+
+services:
+  metabase:
+    image: metabase/metabase:latest
+    container_name: govproj-metabase
+    ports:
+      - "3000:3000"
+    environment:
+      MB_PLUGINS_DIR: /plugins
+      MB_DB_TYPE: h2
+    volumes:
+      - ./warehouse:/data:ro
+      - metabase-plugins:/plugins
+    entrypoint: >
+      /bin/sh -c '
+      if [ -n "$$DUCKDB_DRIVER_URL" ] && [ ! -f /plugins/duckdb.metabase-driver.jar ]; then
+        echo "Downloading DuckDB Metabase driver...";
+        (command -v curl >/dev/null && curl -fsSL "$$DUCKDB_DRIVER_URL" -o /plugins/duckdb.metabase-driver.jar) ||
+        echo "Driver download skipped/failed; add the jar to the metabase-plugins volume manually.";
+      fi;
+      exec /app/run_metabase.sh
+      '
+    restart: unless-stopped
+
+volumes:
+  metabase-plugins:

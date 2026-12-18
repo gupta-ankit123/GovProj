@@ -138,22 +138,30 @@ def run_all() -> None:
     """Full pipeline: acquire -> load-bronze -> transform -> generate-site."""
     import logging
 
-    from govproj.acquire import acquire_all
-    from govproj.bronze import load_all
-    from govproj.site.generate import generate
-    from govproj.transform import build
+    from govproj.pipeline import build_pipeline
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    console.rule("[bold]1/4 acquire")
-    acquire_all()
-    console.rule("[bold]2/4 load bronze")
-    load_all()
-    console.rule("[bold]3/4 transform (dbt)")
-    build()
-    console.rule("[bold]4/4 generate site")
-    out = generate()
-    console.rule("[bold green]pipeline complete")
-    console.print(f"Open [cyan]{out / 'index.html'}[/cyan]")
+    pipeline = build_pipeline()
+
+    def on_event(name: str, phase: str) -> None:
+        if phase == "start":
+            console.rule(f"[bold]{name}")
+
+    results = pipeline.run(on_event=on_event)
+
+    table = Table(title="Pipeline run", header_style="bold cyan")
+    table.add_column("step")
+    table.add_column("status")
+    table.add_column("seconds", justify="right")
+    table.add_column("detail")
+    for r in results:
+        colour = {"ok": "green", "failed": "red", "skipped": "yellow"}[r.status]
+        table.add_row(r.name, f"[{colour}]{r.status}[/{colour}]", f"{r.seconds:.2f}", r.detail)
+    console.print(table)
+
+    if any(r.status == "failed" for r in results):
+        raise typer.Exit(code=1)
+    console.print(f"[green]Open[/green] [cyan]{PATHS.site_output / 'index.html'}[/cyan]")
 
 
 if __name__ == "__main__":

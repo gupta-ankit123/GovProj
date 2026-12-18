@@ -54,14 +54,29 @@ open site/output/index.html     # the generated public website
 No API key? The pipeline ships with **clearly-labelled synthetic sample data**
 under `data/fixtures/`, so `govproj run-all` works fully offline out of the box.
 
+## Orchestration, BI & publishing
+
+- **Orchestration** — `govproj run-all` runs the DAG (acquire → bronze → transform
+  → site) through a tiny built-in orchestrator with per-step status, timing and a
+  `wait_for` visibility gate. One optional [Dagster](orchestration/dagster_defs.py)
+  wrapper reuses the same steps for a UI (its own env — see `requirements-dagster.txt`).
+- **Interactive BI (optional)** — `docker compose up -d metabase` starts Metabase
+  pointed at the DuckDB lakehouse (needs the community DuckDB driver; see
+  `docker-compose.yml`). The generated site is the primary, zero-infra output.
+- **Publishing** — push to `main` and the [Pages workflow](.github/workflows/pages.yml)
+  builds the site and deploys it to GitHub Pages for free (the open-source
+  equivalent of the reference project's Azure static website).
+
 ## Repository layout
 
 ```
-src/govproj/     acquisition, lakehouse, bronze loader, site generator, CLI
+src/govproj/     acquisition, lakehouse, bronze loader, dbt runner, site
+                 generator, orchestrator (pipeline.py) and the Typer CLI
 dbt/             dbt project: staging (silver) + marts (gold) + tests
-orchestration/   Dagster definitions wiring the whole pipeline
+orchestration/   optional Dagster wrapper around the same pipeline steps
 data/fixtures/   synthetic sample budget data (NOT official figures)
-tests/           pytest suite: sources, bronze, reconciliations
+tools/           deterministic synthetic-fixtures generator
+tests/           pytest suite: sources, bronze, site, orchestration
 docker-compose.yml   optional Metabase for interactive exploration
 ```
 

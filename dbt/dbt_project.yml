@@ -1,0 +1,30 @@
+name: "govproj"
+version: "0.1.0"
+config-version: 2
+
+profile: "govproj"
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+models:
+  govproj:
+    staging:
+      +schema: silver
+      +materialized: view
+    marts:
+      +schema: gold
+      +materialized: table
+
+seeds:
+  govproj:
+    +schema: silver
+    dim_ministry:
+      +column_types:
+        ministry_key: varchar
+        ministry_name: varchar
+        sector: varchar

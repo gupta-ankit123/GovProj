@@ -1,0 +1,11 @@
+# dbt profile for GovProj. The DuckDB file is shared with the Python pipeline;
+# its path comes from GOVPROJ_DUCKDB_PATH (set by `govproj transform`), falling
+# back to the repo's warehouse/ when dbt is run by hand from the dbt/ directory.
+govproj:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('GOVPROJ_DUCKDB_PATH', '../warehouse/govproj.duckdb') }}"
+      threads: 4
+      schema: main

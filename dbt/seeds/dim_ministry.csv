@@ -1,0 +1,13 @@
+ministry_key,ministry_name,sector
+DEFENCE,Ministry of Defence,Defence & Security
+HOME AFFAIRS,Ministry of Home Affairs,Defence & Security
+RAILWAYS,Ministry of Railways,Infrastructure
+ROAD TRANSPORT AND HIGHWAYS,Ministry of Road Transport and Highways,Infrastructure
+JAL SHAKTI,Ministry of Jal Shakti,Infrastructure
+POWER,Ministry of Power,Energy
+RURAL DEVELOPMENT,Ministry of Rural Development,Welfare & Rural
+AGRICULTURE AND FARMERS WELFARE,Ministry of Agriculture and Farmers Welfare,Agriculture & Food
+"CONSUMER AFFAIRS, FOOD AND PUBLIC DISTRIBUTION",Ministry of Consumer Affairs Food and Public Distribution,Agriculture & Food
+EDUCATION,Ministry of Education,Social Services
+HEALTH AND FAMILY WELFARE,Ministry of Health and Family Welfare,Social Services
+FINANCE,Ministry of Finance,Economic

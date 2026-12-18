@@ -112,5 +112,17 @@ def load_bronze() -> None:
     console.print(f"[dim]Lakehouse: {PATHS.duckdb_path}[/dim]")
 
 
+@app.command()
+def transform(
+    select: str = typer.Option(None, "--select", "-s", help="Optional dbt selection, e.g. 'staging'."),
+) -> None:
+    """Run the dbt silver + gold models and their tests (dbt build)."""
+    from govproj.transform import build
+
+    console.print("[cyan]Running dbt build (seed -> run -> test)...[/cyan]")
+    build(select=select)
+    console.print("[green]dbt build complete.[/green]")
+
+
 if __name__ == "__main__":
     app()

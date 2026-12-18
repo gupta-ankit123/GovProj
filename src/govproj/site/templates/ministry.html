@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ m.ministry_name }} · {{ site_name }}{% endblock %}
+{% block content %}
+<p class="lede" style="margin-top:24px"><a href="{{ rel }}index.html">&larr; Overview</a></p>
+<h1>{{ m.ministry_name }}</h1>
+<p class="lede">Sector: {{ m.sector }} · FY {{ rows[0].financial_year }}–FY {{ rows[-1].financial_year }}</p>
+
+<div class="tiles">
+  <div class="tile"><div class="label">Budget, FY {{ latest_fy }}</div><div class="value">{{ m.be_human }}</div></div>
+  <div class="tile"><div class="label">Spent, FY {{ latest_fy }}</div><div class="value">{{ m.actual_human }}</div>
+    <div class="sub">{{ m.util }} of budget</div></div>
+  <div class="tile"><div class="label">Capital share, FY {{ latest_fy }}</div><div class="value">{{ m.capital_share }}%</div></div>
+</div>
+
+<h2>Budget estimate vs actual spending</h2>
+<div class="legend">
+  <span class="lg-item"><span class="lg-swatch" style="background:var(--series-1)"></span>Budget estimate</span>
+  <span class="lg-item"><span class="lg-swatch" style="background:var(--series-2)"></span>Actual spending</span>
+</div>
+<div class="card">{{ chart_be_actual | safe }}</div>
+
+<h2>Capital vs revenue spending</h2>
+<div class="legend">
+  <span class="lg-item"><span class="lg-swatch" style="background:var(--series-1)"></span>Capital</span>
+  <span class="lg-item"><span class="lg-swatch" style="background:var(--series-2)"></span>Revenue</span>
+</div>
+<div class="card">{{ chart_cap_rev | safe }}</div>
+
+<h2>The numbers</h2>
+<div class="card">
+  <table><thead><tr><th>Year</th><th class="num">Budget</th><th class="num">Revised</th>
+    <th class="num">Actual</th><th class="num">Capital</th><th class="num">Revenue</th><th class="num">Used</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.financial_year }}</td><td class="num">{{ r.be_fmt }}</td><td class="num">{{ r.re_fmt }}</td>
+    <td class="num">{{ r.actual_fmt }}</td><td class="num">{{ r.cap_fmt }}</td><td class="num">{{ r.rev_fmt }}</td>
+    <td class="num">{{ r.util }}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  <p class="src-link" style="margin-top:12px">Source: {{ m.source_name }} —
+    <a href="{{ m.source_url }}">{{ m.source_url }}</a> · all figures in ₹ crore.</p>
+</div>
+{% endblock %}

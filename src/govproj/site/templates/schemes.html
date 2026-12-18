@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Schemes · {{ site_name }}{% endblock %}
+{% block content %}
+<p class="lede" style="margin-top:24px"><a href="{{ rel }}index.html">&larr; Overview</a></p>
+<h1>Major scheme outlays</h1>
+<p class="lede">Allocations to major Central Sector and Centrally Sponsored schemes, FY {{ latest_fy }}.</p>
+
+<h2>Allocation by scheme (FY {{ latest_fy }})</h2>
+<div class="card">{{ chart_schemes | safe }}</div>
+
+<h2>All schemes, all years</h2>
+<div class="card">
+  <table><thead><tr><th>Year</th><th>Scheme</th><th>Type</th><th>Ministry</th>
+    <th class="num">Allocation (cr)</th><th class="num">YoY</th></tr></thead>
+  <tbody>
+  {% for s in rows %}
+    <tr><td>{{ s.financial_year }}</td><td>{{ s.scheme_name }}</td><td>{{ s.scheme_type }}</td>
+    <td>{{ s.ministry_name }}</td><td class="num">{{ s.alloc_fmt }}</td>
+    <td class="num {{ 'up' if s.yoy and s.yoy > 0 else ('down' if s.yoy and s.yoy < 0 else '') }}">{{ s.yoy_str }}</td></tr>
+  {% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

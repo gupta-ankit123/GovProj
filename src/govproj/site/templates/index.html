@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Where India's Money Goes · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>Where India's Money Goes</h1>
+<p class="lede">Union budget allocations and actual spending across central ministries,
+FY {{ national[0].financial_year }} to FY {{ latest_fy }}.</p>
+
+<div class="tiles">
+  <div class="tile">
+    <div class="label">Total budget, FY {{ latest_fy }}</div>
+    <div class="value">{{ k.total_be_human }}</div>
+    <div class="sub">budget estimate</div>
+  </div>
+  <div class="tile">
+    <div class="label">Actually spent, FY {{ latest_fy }}</div>
+    <div class="value">{{ k.total_actual_human }}</div>
+    <div class="sub {{ 'up' if k.util_pct >= 90 else 'down' }}">{{ k.util_pct }}% of budget used</div>
+  </div>
+  <div class="tile">
+    <div class="label">Capital spending share</div>
+    <div class="value">{{ k.capital_share }}%</div>
+    <div class="sub">the rest is revenue (running costs)</div>
+  </div>
+  <div class="tile">
+    <div class="label">Budget growth vs {{ national[-2].financial_year }}</div>
+    <div class="value {{ 'up' if k.be_growth > 0 else 'down' }}">{{ k.be_growth_str }}</div>
+    <div class="sub">year-on-year, total budget</div>
+  </div>
+</div>
+
+<h2>Budget vs actual spending over time</h2>
+<p class="legend-note lede" style="font-size:14px">National totals, ₹ lakh crore equivalent (shown in ₹ crore).</p>
+<div class="card">{{ chart_national_line | safe }}</div>
+
+<h2>Biggest ministries by budget (FY {{ latest_fy }})</h2>
+<div class="card">
+  {{ chart_top_ministries | safe }}
+  <details class="table-view"><summary>View as table</summary>
+    <table><thead><tr><th>Ministry</th><th class="num">Budget (cr)</th><th class="num">Spent (cr)</th><th class="num">Used</th></tr></thead>
+    <tbody>
+    {% for m in top_ministries %}
+      <tr><td><a href="ministries/{{ m.slug }}.html">{{ m.ministry_name }}</a></td>
+      <td class="num">{{ m.be_fmt }}</td><td class="num">{{ m.actual_fmt }}</td><td class="num">{{ m.util }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </details>
+</div>
+
+<h2>Spending by sector (FY {{ latest_fy }})</h2>
+<div class="card">{{ chart_sectors | safe }}</div>
+
+<h2>Largest schemes (FY {{ latest_fy }})</h2>
+<div class="card">
+  <table><thead><tr><th>Scheme</th><th>Ministry</th><th class="num">Allocation (cr)</th><th class="num">YoY</th></tr></thead>
+  <tbody>
+  {% for s in top_schemes %}
+    <tr><td>{{ s.scheme_name }}</td><td>{{ s.ministry_name }}</td>
+    <td class="num">{{ s.alloc_fmt }}</td>
+    <td class="num {{ 'up' if s.yoy and s.yoy > 0 else ('down' if s.yoy and s.yoy < 0 else '') }}">{{ s.yoy_str }}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  <p style="margin-top:12px"><a href="schemes.html">All schemes &rarr;</a></p>
+</div>
+
+<h2>All ministries</h2>
+<div class="card ministry-list">
+  {% for m in all_ministries %}
+    <div><a href="ministries/{{ m.slug }}.html">{{ m.ministry_name }}</a></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -93,5 +93,24 @@ def acquire() -> None:
     console.print(f"[dim]Provenance recorded in {PATHS.manifest_path}[/dim]")
 
 
+@app.command("load-bronze")
+def load_bronze() -> None:
+    """Load the most recently acquired files into the DuckDB bronze schema (raw)."""
+    import logging
+
+    from govproj.bronze import load_all
+
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    results = load_all()
+
+    table = Table(title="Bronze lakehouse", header_style="bold cyan")
+    table.add_column("table")
+    table.add_column("rows", justify="right")
+    for r in results:
+        table.add_row(f"bronze.{r.dataset_key}", str(r.rows))
+    console.print(table)
+    console.print(f"[dim]Lakehouse: {PATHS.duckdb_path}[/dim]")
+
+
 if __name__ == "__main__":
     app()
